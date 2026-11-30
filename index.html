@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#03050a">
+  <title>立方归航 · 项目组办公室</title>
+  <link rel="stylesheet" href="./推理力公用/arena.css">
+  <link rel="stylesheet" href="game.css">
+  <script defer src="./推理力公用/common.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="game.js?v=20261121-size"></script>
+</head>
+<body>
+  <main class="voyage" id="gameMain">
+    <section class="mission-bar panel" aria-label="本关任务">
+      <div class="mission-copy"><p class="eyebrow" id="missionEyebrow">空间推演 / CUBE VOYAGE</p><h1 id="missionTitle">立方归航</h1><p id="missionBrief">滚动六面数字立方体，点亮信标，校准归航。</p></div>
+      <div class="mission-pickers">
+        <div class="level-picker"><label for="boardSizeSelect">棋盘大小</label><select id="boardSizeSelect"><option value="0">原始尺寸</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option><option value="9">9 × 9</option><option value="10">10 × 10</option><option value="11">11 × 11</option><option value="12">12 × 12</option></select></div><div class="level-picker difficulty-picker"><label for="difficultySelect">难度</label><select id="difficultySelect" disabled></select></div>
+        <div class="level-picker"><label for="levelSelect">本档题目</label><select id="levelSelect" disabled></select></div>
+      </div>
+    </section>
+    <div class="voyage-layout">
+      <section class="board-panel panel" aria-label="滚动棋盘">
+        <div class="board-topline"><span><i class="signal-dot"></i>轨道投影</span><span id="boardSize">3 × 3</span></div>
+        <div class="scene" id="scene">
+          <div class="scene-grid" aria-hidden="true"></div>
+          <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="board-world" id="boardWorld">
+            <div class="board-base" id="boardBase"></div>
+            <div class="board-tiles" id="boardTiles"></div>
+            <svg class="path-layer" id="pathLayer" aria-hidden="true"><polyline id="pathLine" /></svg>
+            <div class="cube-shadow" id="cubeShadow"></div>
+            <div class="cube-holder" id="cubeHolder" aria-hidden="true">
+              <div class="cube-body" id="cubeBody">
+                <div class="cube-face face-top"><span>1</span><i>01</i></div>
+                <div class="cube-face face-bottom"><span>6</span><i>06</i></div>
+                <div class="cube-face face-north"><span>2</span><i>02</i></div>
+                <div class="cube-face face-south"><span>5</span><i>05</i></div>
+                <div class="cube-face face-east"><span>3</span><i>03</i></div>
+                <div class="cube-face face-west"><span>4</span><i>04</i></div>
+              </div>
+            </div>
+            <span class="board-north">↑ 北</span>
+          </div>
+          <div class="scene-coordinate" id="coordinate">坐标 A3</div>
+          <div class="top-readout"><small>当前顶面</small><strong id="topNumber">1</strong></div>
+        </div>
+        <div class="board-legend"><span><i class="legend-beacon"></i>信标：顶面同数点亮</span><span><i class="legend-goal"></i>终点：全部点亮后归航</span></div>
+        <p class="move-status" id="moveStatus" role="status" aria-live="polite">点击开始后，用方向键 / WASD 或下方控制盘翻滚。</p>
+        <div class="below-board">
+          <div class="controls-area">
+            <div class="direction-pad" aria-label="翻滚方向控制">
+              <button class="direction north" data-direction="north" aria-label="向北翻滚" disabled>↑<small>北</small></button>
+              <button class="direction west" data-direction="west" aria-label="向西翻滚" disabled>←<small>西</small></button>
+              <span class="pad-center" aria-hidden="true">滚动</span>
+              <button class="direction east" data-direction="east" aria-label="向东翻滚" disabled>→<small>东</small></button>
+              <button class="direction south" data-direction="south" aria-label="向南翻滚" disabled>↓<small>南</small></button>
+            </div>
+            <p class="keyboard-note">方向键 / WASD<br>每次移动一格</p>
+          </div>
+          <div class="action-area"><button class="secondary" id="undoButton" disabled>↶ 撤销一步</button><button class="secondary" id="resetButton" disabled>↺ 重置本关</button><button class="primary" id="hintButton" disabled>下一步提示</button><small>提示从当前状态计算，不会自动走。</small></div>
+        </div>
+      </section>
+      <aside class="voyage-sidebar">
+        <section class="panel progress-panel">
+          <div class="section-heading"><span class="eyebrow" id="difficultyProgress">归航进度</span><span id="completionCount">总计 0 / 12 题</span></div>
+          <div class="stats-row"><div><strong id="stepCount">0</strong><span>已走步数</span></div><div><strong id="beaconCount">0 / 1</strong><span>已亮信标</span></div><div><strong id="parCount">3</strong><span>最少步数</span></div></div>
+          <div class="beacon-list" id="beaconList"></div>
+          <div class="goal-summary" id="goalSummary"></div>
+        </section>
+        <section class="panel orientation-panel">
+          <div class="section-heading"><span class="eyebrow">六面展开图</span><span class="net-caption">随翻滚实时变化</span></div>
+          <div class="cube-net" id="cubeNet" aria-label="当前立方体六面朝向">
+            <div class="net-cell net-north"><small>北面</small><strong data-face="north">2</strong></div>
+            <div class="net-cell net-west"><small>西面</small><strong data-face="west">4</strong></div>
+            <div class="net-cell net-top"><small>顶面</small><strong data-face="top">1</strong></div>
+            <div class="net-cell net-east"><small>东面</small><strong data-face="east">3</strong></div>
+            <div class="net-cell net-south"><small>南面</small><strong data-face="south">5</strong></div>
+            <div class="net-cell net-bottom"><small>底面</small><strong data-face="bottom">6</strong></div>
+          </div>
+          <p class="net-note">往哪个方向翻滚，<b>相反侧面</b>就会成为新顶面。向东滚 → 西面朝上。</p>
+        </section>
+        <section class="panel route-panel"><div class="section-heading"><span class="eyebrow">行走轨迹</span><span id="routeLength">等待出发</span></div><div class="route-history" id="routeHistory" aria-label="本关行走路径"><span class="empty-route">翻滚后，路线会记录在这里。</span></div><p>顶面不匹配也能继续走；已亮信标会一直保留。撤销会同时回退位置、朝向和信标。</p></section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
